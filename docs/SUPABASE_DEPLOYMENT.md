@@ -38,3 +38,16 @@ Bestehende WARN-Hinweise bleiben zur bewussten Prüfung dokumentiert: GraphQL-Sc
 Die produktive Website wurde nicht neu veröffentlicht und kein Git-Push ausgeführt. Beim tatsächlichen Website-Wechsel kann die separate Migration `20261115134546_retire_legacy_community_writes.sql` die alten INSERT-/UPDATE-Rechte stilllegen. Sie ist aktuell nicht angewendet, damit die bisher veröffentlichte Website nicht vorzeitig unterbrochen wird.
 
 Die E-Mail-Anmeldung und das bestätigte Eigentümerkonto sind im Projekt vorhanden. Ein neuer Magic-Link-Zustelltest, Kontrolle der tatsächlichen Callback-URLs und ein Test mit einem zweiten bewusst eingeladenen Nutzer bleiben vor weiteren Beta-Einladungen sinnvoll. Es wurden keine Testkonten, Testfragen oder Testantworten in Produktion erzeugt. Kein neuer kostenpflichtiger Projekt-/Branch-Tarif wurde angelegt; Edge-Aufrufe zählen zur normalen Supabase-Nutzung.
+
+## Schritt 6A Migrationen
+
+Am 6. Dezember 2026 zeigten die Migrationshistorie und die exponierten RPCs weiterhin nur die V2-Basis. Nach ausdrücklicher Freigabe im Projekt `nhzcvrxhtwdmhjktpcsf` nur diese vier Dateien in dieser Reihenfolge anwenden:
+
+1. [Assessment und Onboarding](../supabase/migrations/20261125100010_v2_assessment_onboarding.sql)
+2. [Entdecken und Erfahrungsbeiträge](../supabase/migrations/20261125104611_v2_discover_experiences.sql)
+3. [Persönlichkeitsfreigabe und Filter](../supabase/migrations/20261125114044_v2_discover_personality.sql)
+4. [Moderationsworkflow](../supabase/migrations/20261125165424_v2_moderation_workflow.sql)
+
+Die private Basis ist bereits gehostet. Verwende zum Einspielen gezielt diese Dateien und protokolliere die im Projekt tatsächlich registrierten Versionsnummern. Ein ungefilterter `supabase db push` aus dem Repository würde weitere V1-Dateien berücksichtigen. Die Stilllegung `20261115134546_retire_legacy_community_writes.sql` bleibt für den späteren Website-Wechsel zurückgestellt.
+
+Nach den Migrationen die RLS-Abdeckung der privaten Tabellen und die Rechte von `anon`, `authenticated` und `service_role` für die vier Gateways prüfen. Prüfe auch die V1-Schreibrechte und die Erreichbarkeit der öffentlichen Website. Dann das mit `npm run edge:package` erzeugte Edge-Paket mit derselben Auth-Prüfung veröffentlichen und Version, HTTPS-Status und die Ablehnung einer Anfrage ohne Sitzung kontrollieren. Das vorhandene Edge-Paket prüft die Identität mit `getUser`. Für die anschliessende Funktionsprüfung nur freigegebene Konten und fiktive Inhalte verwenden. [Lokaler Start und Testablauf](LOCAL_START.md)

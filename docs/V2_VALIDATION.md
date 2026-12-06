@@ -1,5 +1,11 @@
 # TraitBridge V2 – Prüfprotokoll
 
+## Schritt 6A · lokaler Start mit gehostetem Backend
+
+- **Lokal:** 87 automatisierte Tests, fünf Browser-Regressionstests, TypeScript, Produktionsbuild und die Prüfung des gepinnten Deno-Pakets bestanden. Der vollständige npm-Audit meldete 0 bekannte Schwachstellen. Die Regressionen für Registrierung, Onboarding, Fragen und Antworten, Entdecken, Persönlichkeitsfilter, Merkliste und Moderation laufen getrennt vom gehosteten Projekt.
+- **Im Browser:** Die geprüfte Windows-Startdatei startet die App auf `http://localhost:3000` mit Bindung an `127.0.0.1`. Start, Entdecken, Nachrichten, Ich, Moderation und Anmeldung antworteten mit HTTP 200. Die lokale API lehnte eine Anfrage ohne Sitzung mit 401 ab.
+- **Extern:** Supabase Auth und Edge Version 1 sind erreichbar. E-Mail-Anbieter und E-Mail-Bestätigung sind aktiv, Google ist derzeit aus. Cloudflare meldete für den echten Sitekey auf `localhost` Fehler `110200`. Es wurde im Browser nur der Widget-Start geprüft. Echte Anmelde-, Zustell- und Mehrkontenprüfungen stehen aus. [Release-Status](../RELEASE_STATUS.md)
+
 ## Schritt 5 · Navigation, Oberfläche und Moderation
 
 - **Automatisiert:** 87 Tests bestanden. Die zusätzlichen Datenbanktests prüfen die Moderatorrechte, alle drei Meldungsarten, das Ausblenden und Wiederfreigeben, Beta-Sperren sowie den Ausschluss bereits gelöschter Inhalte und begonnener Kontolöschungen.

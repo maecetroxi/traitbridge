@@ -16,6 +16,21 @@ Das Onboarding umfasst höchstens zwei Schritte. Ein vorhandenes geeignetes Erge
 
 PKCE-Links werden im Browser geöffnet, der sie angefordert hat. Ein neuer Tab desselben Browsers funktioniert. Der Reset verwendet einen separaten Client mit einer temporären Sitzung im Arbeitsspeicher. Er setzt kein anderes Konto in die App-Sitzung. Ein Profilwechsel erfordert Abmelden und anschliessendes Anmelden. Die App verknüpft keine Identitäten selbst. Supabase kann bestätigte Identitäten über dieselbe E-Mail-Adresse zuordnen. Nutzer mit Apple-Relay-Adresse oder einem Google-Konto mit anderer Adresse sollten für ihr bestehendes Konto die bisherige E-Mail-Anmeldung verwenden. [PKCE](https://supabase.com/docs/guides/auth/sessions/pkce-flow) · [Identitätsverknüpfung](https://supabase.com/docs/guides/auth/auth-identity-linking)
 
+### Hosted Auth für den lokalen Start
+
+1. Die vorhandene **Site URL** und die bestehenden Einträge belassen. Unter **Authentication → URL Configuration** die beiden Rücksprungpfade für den festen Start auf `localhost:3000` ergänzen. Die Muster berücksichtigen die PKCE-Queryparameter. Mit einer real zugestellten Bestätigung und einem Reset-Link prüfen. [URL-Einstellungen](https://supabase.com/dashboard/project/nhzcvrxhtwdmhjktpcsf/auth/url-configuration)
+
+   ```text
+   http://localhost:3000/login/confirm\?**
+   http://localhost:3000/login/reset\?**
+   ```
+
+2. In Cloudflare **Turnstile → vorhandenes Widget → Hostname management** den Sitekey mit dem lokal eingerichteten öffentlichen Schlüssel abgleichen. Der aktuelle Browser-Test auf `localhost` erhielt Fehler `110200`. Falls dasselbe Widget für V1 und Supabase Auth verwendet wird, nur `localhost` ergänzen und die bestehenden Hostnamen belassen. Die Ergänzung erfolgt nach Freigabe am echten Widget. Supabase prüft Auth mit dem dazugehörigen Secret. [Fehlercodes](https://developers.cloudflare.com/turnstile/troubleshooting/client-side-errors/error-codes/) · [Hostnamen](https://developers.cloudflare.com/turnstile/additional-configuration/hostname-management/)
+3. Für Google in Google Cloud einen **Web application**-OAuth-Client im bestehenden geeigneten Projekt verwenden. Unter **Audience** die Testnutzer eintragen und als **Authorized redirect URI** `https://nhzcvrxhtwdmhjktpcsf.supabase.co/auth/v1/callback` setzen. Client-ID und Secret direkt in **Supabase → Authentication → Sign In / Providers → Google** hinterlegen. Für den lokalen Funktionstest `NEXT_PUBLIC_AUTH_GOOGLE_ENABLED=true` in `.env.local` setzen und neu starten. Erst nach erfolgreichem Callback gilt der Anbieter als geprüft. [Google-Anmeldung](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) · [Google Auth Platform](https://console.cloud.google.com/auth/clients)
+4. Unter **Authentication → Emails → SMTP Settings** zuerst prüfen, ob eigener SMTP bereits eingerichtet ist. Die öffentlichen MX- und SPF-Einträge von `traitbridge.com` zeigen auf Hostinger Email. Falls ein vorhandenes Postfach für den App-Versand genutzt werden kann, bei Hostinger den SMTP-Server und Tarif abgleichen. Supabase unterstützt Port 587. Hostinger dokumentiert dafür `smtp.hostinger.com` mit STARTTLS. Benutzername und Absender sind die vollständige Mailbox-Adresse. Das Passwort direkt im Supabase-Dashboard eingeben und die Zustellung prüfen. Die Standardzustellung von Supabase erreicht nur Projektteam-Adressen und ist auf zwei Nachrichten pro Stunde begrenzt. [Hostinger SMTP](https://www.hostinger.com/support/1575756-how-to-get-email-account-configuration-details-for-hostinger-email/) · [Supabase SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
+
+Der Supabase-Connector hat Zugriff auf Datenbank und Edge Functions. Im verwendeten Browser verlangen Supabase Dashboard, Google Cloud, Cloudflare und Hostinger eine persönliche Anmeldung. Erst danach lassen sich die privaten Auth- und Mail-Einstellungen prüfen.
+
 ## Herkunft der Testergebnisse und Migration
 
 - **Kontoergebnis:** Der Server liest nur ein geeignetes Ergebnis, das dem verifizierten Konto gehört. Er prüft Variante und Wertebereich und bevorzugt den ausführlichen Test. Die ursprüngliche Zeile bleibt erhalten. Frühere Datensätze ohne belegte Versionsnummer werden als Version unbekannt übernommen. Kontoergebnisse und Einzelantworten sind Selbstauskünfte.

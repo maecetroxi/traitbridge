@@ -8,6 +8,7 @@
   "packageManager": "npm@11.1.0",
   "scripts": {
     "dev": "next dev --webpack",
+    "local": "node scripts/local-dev.mjs",
     "build": "next build --webpack",
     "test": "tsx --test tests/*.test.ts",
     "typecheck": "tsc --noEmit",
